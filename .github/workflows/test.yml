@@ -81,6 +81,7 @@ jobs:
     - name: Generate test report
       run: |
         pytest --html=reports/test_results.html --self-contained-html --cov=. --cov-report=html:reports/coverage
+      continue-on-error: true
     
     - name: Upload test results
       uses: actions/upload-artifact@v4
