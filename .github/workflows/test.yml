@@ -1,0 +1,125 @@
+name: Data Quality & ML Test Suite
+
+on:
+  push:
+    branches: [ main, develop ]
+  pull_request:
+    branches: [ main, develop ]
+  schedule:
+    # Run daily at 2 AM UTC
+    - cron: '0 2 * * *'
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    
+    services:
+      postgres:
+        image: postgres:15
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: telegram_data
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+        ports:
+          - 5432:5432
+    
+    steps:
+    - uses: actions/checkout@v3
+    
+    - name: Set up Python
+      uses: actions/setup-python@v4
+      with:
+        python-version: '3.11'
+        cache: 'pip'
+    
+    - name: Install dependencies
+      run: |
+        python -m pip install --upgrade pip
+        pip install -r requirements.txt
+    
+    - name: Create .env file
+      run: |
+        cat > .env << EOF
+        DB_HOST=localhost
+        DB_PORT=5432
+        DB_NAME=telegram_data
+        DB_USER=postgres
+        DB_PASSWORD=postgres
+        API_BASE_URL=http://localhost:8000
+        API_TIMEOUT=30
+        VOLUME_ANOMALY_THRESHOLD=0.5
+        CONFIDENCE_THRESHOLD=0.25
+        MIN_DETECTION_PERCENTAGE=0.7
+        EOF
+    
+    - name: Run data quality tests
+      run: |
+        pytest data_quality/ -v --tb=short --html=reports/test_results.html --self-contained-html
+      continue-on-error: true
+    
+    - name: Run ML tests
+      run: |
+        pytest ml_tests/ -v --tb=short
+      continue-on-error: true
+    
+    - name: Run API tests
+      run: |
+        pytest api_tests/ -v --tb=short
+      continue-on-error: true
+    
+    - name: Run E2E tests
+      run: |
+        pytest tests/ -v --tb=short -m e2e
+      continue-on-error: true
+    
+    - name: Generate test report
+      run: |
+        pytest --html=reports/test_results.html --self-contained-html --cov=. --cov-report=html:reports/coverage
+    
+    - name: Upload test results
+      uses: actions/upload-artifact@v3
+      if: always()
+      with:
+        name: test-results
+        path: |
+          reports/
+          .coverage
+    
+    - name: Generate Allure report
+      if: always()
+      uses: simple-elf/allure-report-action@master
+      with:
+        allure_results: reports/allure-results
+        allure_history: reports/allure-history
+        keep_reports: 20
+
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v3
+    
+    - name: Set up Python
+      uses: actions/setup-python@v4
+      with:
+        python-version: '3.11'
+    
+    - name: Install linting tools
+      run: |
+        pip install flake8 black isort
+    
+    - name: Run flake8
+      run: |
+        flake8 . --count --select=E9,F63,F7,F82 --show-source --statistics
+        flake8 . --count --exit-zero --max-complexity=10 --max-line-length=127 --statistics
+    
+    - name: Check code formatting
+      run: |
+        black --check .
+        isort --check-only .
+

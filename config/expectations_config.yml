@@ -1,0 +1,51 @@
+# Great Expectations Configuration
+# Data quality expectations for Telegram data
+
+expectations:
+  # Schema validation
+  schema:
+    required_columns:
+      - message_id
+      - channel_name
+      - message_date
+      - message_text
+    column_types:
+      message_id: string
+      channel_name: string
+      message_date: datetime
+      message_text: string
+  
+  # Data quality rules
+  data_quality:
+    # Missing values
+    null_checks:
+      - column: message_id
+        expectation: expect_column_values_to_not_be_null
+      - column: channel_name
+        expectation: expect_column_values_to_not_be_null
+      - column: message_date
+        expectation: expect_column_values_to_not_be_null
+    
+    # Value constraints
+    value_constraints:
+      - column: views
+        expectation: expect_column_values_to_be_between
+        min_value: 0
+        max_value: null
+      - column: forwards
+        expectation: expect_column_values_to_be_between
+        min_value: 0
+        max_value: null
+    
+    # Date constraints
+    date_constraints:
+      - column: message_date
+        expectation: expect_column_values_to_be_between
+        min_value: "2020-01-01"
+        max_value: "now"
+  
+  # Volume anomaly detection
+  volume_anomalies:
+    threshold: 0.5  # 50% change triggers alert
+    window: daily
+
