@@ -1,6 +1,8 @@
 """Image feature drift detection tests."""
+
 import pytest
 from sqlalchemy import text
+
 from config.db_config import db_config
 
 
@@ -8,14 +10,14 @@ from config.db_config import db_config
 @pytest.mark.drift
 class TestImageFeatureDrift:
     """Test for drift in image features and YOLO outputs."""
-    
+
     @pytest.fixture(scope="class")
     def db_session(self):
         """Create database session."""
         session = db_config.get_session()
         yield session
         session.close()
-    
+
     def test_category_distribution_drift(self, db_session):
         """Detect significant changes in category distribution."""
         query = text("""
@@ -52,14 +54,14 @@ class TestImageFeatureDrift:
                         "category": row.category,
                         "baseline": row.baseline_pct,
                         "current": row.current_pct,
-                        "drift": row.drift
+                        "drift": row.drift,
                     }
                     for row in result
                 ]
                 pytest.fail(f"Detected category distribution drift: {drifts}")
         except Exception as e:
             pytest.skip(f"Query failed: {e}")
-    
+
     def test_confidence_score_drift(self, db_session):
         """Detect significant changes in confidence score distribution."""
         query = text("""
@@ -97,4 +99,3 @@ class TestImageFeatureDrift:
                 )
         except Exception as e:
             pytest.skip(f"Query failed: {e}")
-

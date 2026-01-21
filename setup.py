@@ -1,5 +1,6 @@
 """Setup script for data quality ML test framework."""
-from setuptools import setup, find_packages
+
+from setuptools import find_packages, setup
 
 setup(
     name="data-quality-ml-test-framework",
@@ -26,4 +27,3 @@ setup(
         "pyyaml>=6.0.1",
     ],
 )
-
