@@ -1,20 +1,22 @@
 """Fact table metric validation tests."""
+
 import pytest
 from sqlalchemy import text
+
 from config.db_config import db_config
 
 
 @pytest.mark.warehouse
 class TestFactMetrics:
     """Test fact table metrics and aggregations."""
-    
+
     @pytest.fixture(scope="class")
     def db_session(self):
         """Create database session."""
         session = db_config.get_session()
         yield session
         session.close()
-    
+
     def test_fact_row_count_positive(self, db_session):
         """Ensure fact table has positive row count."""
         query = text("""
@@ -26,7 +28,7 @@ class TestFactMetrics:
             assert result.row_count > 0, "Fact table is empty"
         except Exception as e:
             pytest.skip(f"Table not found: {e}")
-    
+
     def test_aggregation_consistency(self, db_session):
         """Validate that fact table aggregations match raw data."""
         query = text("""
@@ -59,13 +61,18 @@ class TestFactMetrics:
             result = db_session.execute(query).fetchall()
             if result:
                 discrepancies = [
-                    {"date": str(row.msg_date), "raw": row.raw_count, "fact": row.fact_count, "diff": row.diff}
+                    {
+                        "date": str(row.msg_date),
+                        "raw": row.raw_count,
+                        "fact": row.fact_count,
+                        "diff": row.diff,
+                    }
                     for row in result
                 ]
                 pytest.fail(f"Found aggregation discrepancies: {discrepancies}")
         except Exception as e:
             pytest.skip(f"Query failed: {e}")
-    
+
     def test_metric_calculations(self, db_session):
         """Validate calculated metrics in fact table."""
         query = text("""
@@ -85,4 +92,3 @@ class TestFactMetrics:
             assert result.avg_views >= 0, "Average views cannot be negative"
         except Exception as e:
             pytest.skip(f"Query failed: {e}")
-
