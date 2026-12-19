@@ -305,28 +305,6 @@ The framework includes a complete CI/CD pipeline (`.github/workflows/test.yml`):
 pytest -v --cov=. --cov-report=html --html=reports/test_results.html
 ```
 
----
-
-## 🎓 Portfolio Value
-
-This framework demonstrates:
-
-1. **Enterprise Test Architecture**: Scalable, maintainable test structure
-2. **Data Engineering Expertise**: SQLAlchemy, Great Expectations, warehouse validation
-3. **ML Testing Proficiency**: Model validation, drift detection, confidence thresholds
-4. **API Testing Skills**: FastAPI, httpx, schema validation
-5. **CI/CD Best Practices**: GitHub Actions, automated reporting
-6. **Fintech-Grade Anomaly Detection**: Applied to medical/telegram data
-
-### Key Differentiators
-
-- ✅ **Bridges Data + ML + QA**: Rare combination of skills
-- ✅ **Production-Ready**: Error handling, skip logic, comprehensive assertions
-- ✅ **Portfolio-Grade**: Professional structure, documentation, CI/CD
-- ✅ **Recruiter-Recognized**: Industry-standard tools (pytest, Great Expectations, Evidently)
-
----
-
 ## 🛠️ Customization
 
 ### Adding New Tests
@@ -458,4 +436,3 @@ Contributions welcome! Please:
 2. Create a feature branch
 3. Add tests for new functionality
 4. Submit a pull request
-
